@@ -15,6 +15,7 @@ import {
 import { activeSequence, projectActions, useProjectStore } from '../stores/projectStore';
 import { playheadTime, seek } from '../stores/playbackStore';
 import { ui, useUiStore } from '../stores/uiStore';
+import { playbackEngine } from '../playback/PlaybackEngine';
 import { MAX_PX_PER_SECOND, MIN_PX_PER_SECOND } from '../components/timeline/geometry';
 
 function seq(): Sequence | null {
@@ -236,6 +237,10 @@ export function registerTimelineActions(): void {
       repeat: true,
     },
     'view.zoomFit': { run: zoomToFit, enabled: hasProject },
+    'play.toggle': { run: () => playbackEngine.toggle(), enabled: hasProject },
+    'play.stop': { run: () => playbackEngine.pause(), enabled: hasProject },
+    'play.shuttleForward': { run: () => playbackEngine.shuttle(1), enabled: hasProject },
+    'play.shuttleReverse': { run: () => playbackEngine.shuttle(-1), enabled: hasProject },
     'tool.select': () => ui.set({ tool: 'select' }),
     'tool.razor': () => ui.set({ tool: 'razor' }),
   });

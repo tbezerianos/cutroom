@@ -125,3 +125,32 @@
 ### Known issues
 
 - Transitions (TL-16, P1) and markers UI (TL-17, P1) not built; text clips arrive with M5's scope cut (D-018).
+
+## M4 — Preview & playback ✅ (2026-12-14)
+
+### Built
+
+- `PlaybackEngine`: transport (play/pause, J/K/L shuttle 1–8× both ways, frame/second stepping,
+  Home/End), frame loop, dropped-frame counter, paused scrubbing with coalesced seeks.
+- `MediaPool` (video and audio elements per clip around the playhead, 2 s preload, drift
+  correction by playbackRate nudging, seek when > 250 ms off).
+- WebGL2 `Compositor` drawing quads from the shared `layout.ts` math (fit/fill/stretch, position,
+  scale, rotation, anchor, opacity, crop, flip); colour and image clips.
+- `AudioEngine` (Web Audio): per-clip gain/pan with track volume, mute and solo; audio is the
+  master clock for linked video (D-019).
+- Program monitor: project-aspect canvas, timecode current/total, transport buttons, preview
+  resolution Full / ½ / ¼ (PRV-05), dropped-frame indicator (PRV-06), full screen (PRV-10).
+- Inspector: fit mode, position, scale (uniform or X/Y), rotation, anchor, opacity, flip, crop,
+  volume, pan, clip mute, reset per group; slider drags are one undo step.
+
+### Tested
+
+| Check                                                                                                                                                                                                              | Result             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| Unit: layout math (fit modes, transform order, crop + flip UVs, rotated bounds, keyframe evaluation, gain/fade helpers)                                                                                            | ✅ 146 tests total |
+| E2E: preview pixel shows the clip; opacity 0 → black, undo → back; scale 50 % → letterboxed corner; J/K/L rates; 60 s playback across 8 clips with smoothed A/V drift < 1 frame (typical ≈ 7 ms, worst ≈ 27–32 ms) | ✅                 |
+
+### Known issues
+
+- A/V drift headroom is thin on the worst momentary blip (≈ 30 ms vs 33 ms limit), see D-019.
+- Speed/reverse (INS-07), keyframe UI, text, transitions and effects are v1.0 (M6) items.

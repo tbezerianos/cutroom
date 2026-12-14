@@ -5,13 +5,15 @@ import { App } from './App';
 import { registerAppActions } from './services/appActions';
 import { registerTimelineActions } from './services/timelineActions';
 import { usePlaybackStore } from './stores/playbackStore';
-import { history, useProjectStore } from './stores/projectStore';
+import { playbackEngine } from './playback/PlaybackEngine';
+import { history, projectActions, useProjectStore } from './stores/projectStore';
 import { useUiStore } from './stores/uiStore';
 import { runAction } from './actions';
 import { autosaveNow } from './services/projectLifecycle';
 
 registerAppActions();
 registerTimelineActions();
+playbackEngine.init();
 
 // Inspection handle for E2E tests and devtools (renderer-only state, no extra privileges).
 Object.assign(window, {
@@ -22,6 +24,8 @@ Object.assign(window, {
     runAction,
     autosaveNow,
     playbackStore: usePlaybackStore,
+    playbackEngine,
+    projectActions,
   },
 });
 

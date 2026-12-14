@@ -168,3 +168,16 @@ renderer could not already do.
 - Split with nothing selected splits every clip under the playhead on unlocked tracks.
 - Snap threshold is 8 screen pixels; all edit results are rounded to whole frames (D-012).
 - Text clips, transitions and markers editing are deferred (P1); the data model supports them.
+
+## D-019 — Playback clock and sync (M4)
+
+- Clock: `performance.now()` anchors the playhead; all media elements are slaved to it, and a
+  video linked to an audio clip follows that audio element's actual position (audio is master,
+  spec §7.2). Correction nudges `playbackRate` (video ±25 %, audio ±5 %); offsets > 250 ms seek.
+- Drift is measured from element `currentTime` readings, which jitter by a few ms, so the A/V
+  acceptance metric is the offset smoothed with an EMA (α = 0.1 per frame, ≈ 160 ms), after a
+  600 ms warm-up once an element starts playing.
+- Video-track clips are silent; sound comes from audio-track clips (linked pairs) (D-012).
+- Reverse and > 4× shuttle are silent; reverse playback seeks every frame (scrub quality).
+- Layout model: `world = frameCentre + position + R(rotation)·S(scale)·(local − anchor)`;
+  crop is measured on the (flipped) image as seen. Shared with export (`src/shared/render/layout.ts`).

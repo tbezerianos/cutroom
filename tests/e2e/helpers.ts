@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -62,6 +63,15 @@ export async function createProjectViaUi(page: Page, name: string): Promise<void
 
 /** Closes the app without the unsaved-changes prompt (test teardown). */
 export async function closeApp(app: ElectronApplication, page: Page): Promise<void> {
+  const proc = app.process();
   await page.evaluate(() => window.api.app.confirmClose()).catch(() => undefined);
-  await app.close().catch(() => undefined);
+  await Promise.race([app.close().catch(() => undefined), new Promise((r) => setTimeout(r, 5000))]);
+  // Never leave an orphaned app behind (it would hold the single-instance lock).
+  if (proc.pid && proc.exitCode === null) {
+    try {
+      execFileSync('taskkill', ['/F', '/T', '/PID', String(proc.pid)], { stdio: 'ignore' });
+    } catch {
+      /* already gone */
+    }
+  }
 }
