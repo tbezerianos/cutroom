@@ -18,9 +18,11 @@ and use only hardware or Media Foundation encoders.
 ## D-002 — Project location outside OneDrive (M0)
 
 **Context:** The spec was drafted in a OneDrive-synced folder whose path has non-ASCII characters.
-**Decision:** The repo lives at `C:\dev\cutroom`. The original spec is copied to `docs/SPEC.md`.
-**Consequences:** No OneDrive file locks or sync churn on `node_modules`/`out`/`dist`, and no Unicode-path
-problems in native tooling.
+**Decision:** M0 was built in `C:\dev\cutroom`. At the user's request, the repo was then moved into the
+OneDrive workspace folder (`...\Έγγραφα\theo\vscode\video_edito`). `docs/SPEC.md` is the working copy of the spec.
+**Consequences:** After the move, typecheck, lint, unit tests, E2E tests and `build:win` all pass from the
+Unicode path. OneDrive also syncs `node_modules`/`out`/`dist` (~1 GB+). If sync causes file locks
+(`EBUSY`/`EPERM` during install or build), pause OneDrive syncing while building.
 
 ## D-003 — Module formats (M0)
 
