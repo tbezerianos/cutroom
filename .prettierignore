@@ -1,0 +1,7 @@
+out
+dist
+node_modules
+tests/fixtures
+playwright-report
+test-results
+package-lock.json

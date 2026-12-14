@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    // E2E tests run in Node but evaluate callbacks in the renderer, so they need both.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["tests/e2e/**/*", "src/renderer/env.d.ts", "src/shared/**/*"]
+}

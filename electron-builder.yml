@@ -1,0 +1,45 @@
+appId: com.cutroom.app
+productName: Cutroom
+copyright: Copyright © 2026 theo
+
+directories:
+  output: dist
+  buildResources: resources
+
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+
+# ffmpeg/ffprobe live outside the asar so they can be executed (spec §13).
+# Resolved at runtime by src/main/media/binaries.ts → <resources>/bin.
+extraResources:
+  - from: node_modules/ffmpeg-static/ffmpeg.exe
+    to: bin/ffmpeg.exe
+  - from: node_modules/ffmpeg-static/ffmpeg.exe.LICENSE
+    to: bin/FFMPEG-LICENSE.txt
+  - from: node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe
+    to: bin/ffprobe.exe
+
+fileAssociations:
+  - ext: cutroom
+    name: Cutroom Project
+    description: Cutroom video project
+    icon: resources/icon.ico
+    role: Editor
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icon.ico
+  executableName: Cutroom
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Cutroom
+  artifactName: Cutroom-Setup-${version}.exe

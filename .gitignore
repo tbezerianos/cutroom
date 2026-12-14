@@ -1,0 +1,13 @@
+node_modules/
+out/
+dist/
+*.log
+.DS_Store
+
+# Generated test media (spec §11.3: do not commit large binaries)
+tests/fixtures/*
+!tests/fixtures/.gitkeep
+
+# Playwright
+playwright-report/
+test-results/

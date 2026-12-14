@@ -1,0 +1,43 @@
+# Progress
+
+## M0 — Project setup ✅ (2026-12-14)
+
+### Built
+
+- **Scaffold:** electron-vite 6 + React 19 + TypeScript 6 (strict, `noUncheckedIndexedAccess`) + Tailwind 4
+  (dark theme tokens as CSS variables) + ESLint 10 + Prettier + Vitest 5 + Playwright.
+- **Secure window** (`src/main/windows.ts`): `contextIsolation`, `sandbox`, no `nodeIntegration`, `webSecurity` on,
+  navigation and new windows blocked, minimum size 1280×720 (UI-10).
+- **Typed preload bridge** (`src/preload/index.ts` → `window.api`, contract in `src/shared/types/ipc.ts`).
+  IPC handlers validate arguments with Zod and reject untrusted senders (`src/main/ipc/handle.ts`).
+- **`cutroom-media://` protocol** (`src/main/protocol.ts`): range requests, CORS-clean for WebGL, allow-list via
+  `PathRegistry`.
+- **FFmpeg/ffprobe** bundled (dev: npm packages; packaged: `resources/bin`). Spawn wrapper uses argv arrays only
+  (`src/main/media/ffmpeg.ts`).
+- **Logging:** electron-log to `%APPDATA%/Cutroom/logs/main.log`, rotating at 5 MB, uncaught errors captured.
+- **Fixtures:** `npm run fixtures` generates all 5 §11.3 files into `tests/fixtures/` (git-ignored).
+- **Packaging:** `npm run build:win` → `dist/Cutroom-Setup-<version>.exe` (NSIS, per-user, desktop + Start menu
+  shortcuts, `.cutroom` file association, FFmpeg in `extraResources`).
+- Single-instance lock and placeholder icon.
+
+### Tested
+
+| Check                                                                                                                                                                       | Result |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `npm run typecheck`                                                                                                                                                         | ✅     |
+| `npm run lint`                                                                                                                                                              | ✅     |
+| `npm test`: 24 unit tests (media URL/range parsing, path allow-list, binary resolution, **`ffmpeg -version` via main spawn wrapper**, no shell interpretation)              | ✅     |
+| `npm run test:e2e`: 3 Electron tests (secure globals + min size; ffmpeg version through bridge; protocol 403 → allow → 206 range + `<video>` seek + CORS-clean canvas read) | ✅     |
+| Same E2E suite against the **packaged** app (`CUTROOM_E2E_EXE=dist/win-unpacked/Cutroom.exe npx playwright test`)                                                           | ✅     |
+| `npm run dev` opens the window                                                                                                                                              | ✅     |
+| `npm run build:win` produces installer (~154 MB)                                                                                                                            | ✅     |
+
+### Known issues / follow-ups
+
+- **ffprobe is old (4.0.2, 2018)**, from `ffprobe-static`, while ffmpeg is 6.1.1. Replace it with a matching
+  ffprobe 6.x before M2 relies on probing (newer codecs/containers may be misreported).
+- Installer is unsigned, so expect a SmartScreen warning (code signing is P2).
+- Icon is a single-size placeholder (see D-010).
+- Renderer bundle is ~570 kB unminified for React alone. That's fine for a local desktop app; revisit if
+  startup exceeds the §9.1 budget.
+- The installer has not yet been installed and run on a clean machine (required at M6/v1.0).

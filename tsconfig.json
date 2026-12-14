@@ -1,0 +1,12 @@
+{
+  // Editor-only umbrella config. `npm run typecheck` uses tsconfig.node.json and
+  // tsconfig.web.json, which keep Node and DOM types separated.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["node", "vite/client", "electron-vite/node"],
+    "noEmit": true
+  },
+  "include": ["src/**/*", "tests/**/*", "scripts/**/*", "*.config.ts"]
+}
