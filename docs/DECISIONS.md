@@ -181,3 +181,13 @@ renderer could not already do.
 - Reverse and > 4× shuttle are silent; reverse playback seeks every frame (scrub quality).
 - Layout model: `world = frameCentre + position + R(rotation)·S(scale)·(local − anchor)`;
   crop is measured on the (flipped) image as seen. Shared with export (`src/shared/render/layout.ts`).
+
+## D-020 — Export graph (M5)
+
+- One `filter_complex` graph for the whole sequence, composited at project resolution, then
+  letterboxed (scale + pad) to the output size, so a 9:16 preset never distorts a 16:9 project.
+- Keyframes are evaluated at the start of each clip's exported part (the MVP has no keyframe UI).
+- Video-track clips are silent; audio comes from audio-track clips (D-012).
+- No segmenting fallback yet: the graph is written to a script file, so only ffmpeg's own limits
+  apply. Revisit if projects with > 150 clips become slow (spec §7.5 step 4).
+- Export always reads original media, never proxies.

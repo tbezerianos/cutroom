@@ -154,3 +154,37 @@
 
 - A/V drift headroom is thin on the worst momentary blip (≈ 30 ms vs 33 ms limit), see D-019.
 - Speed/reverse (INS-07), keyframe UI, text, transitions and effects are v1.0 (M6) items.
+
+## M5 — Export ✅ (2026-12-14) — MVP `v0.1.0`
+
+### Built
+
+- `buildFfmpegArgs` (pure, `src/renderer/export/`): black colour base at project size; each clip
+  trimmed with `-ss/-t`, placed with `setpts`, flipped / cropped / scaled / faded / rotated from the
+  shared layout math and overlaid with `enable`; colour and image clips; audio with volume, pan,
+  fades, `adelay` and `amix normalize=0` over a silent base; letterboxing to other output aspects;
+  In/Out range (EXP-05).
+- Formats: MP4 H.264 / H.265, WebM VP9, MOV ProRes 422, MP3, WAV (EXP-02).
+- Encoders: x264/x265/VP9/ProRes plus NVENC / Quick Sync / AMF when the startup test encode
+  succeeds (EXP-07).
+- Export dialog: presets (EXP-03), resolution, frame rate, quality slider with plain-language
+  labels (EXP-04), encoder, range; progress with elapsed and remaining time and cancel, which
+  deletes the partial file (EXP-06); toast with "Open folder" plus a Windows notification (EXP-09).
+- Long graphs are passed to ffmpeg as a `-filter_complex_script` file (Windows command-line limit).
+
+### Tested
+
+| Check                                                                                                                                                                     | Result                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Unit: graph + argv snapshots; trims, offsets, fades, pan, volume, rotation, crop/flip, colour clips; In/Out range; audio-only formats; letterbox + solo rules; CRF labels | ✅                                             |
+| Unit: real ffmpeg render of a 3-clip fixture project → duration and streams checked with ffprobe                                                                          | ✅                                             |
+| E2E: import → drag → split → delete half → export MP4 via the dialog → ffprobe duration within 1 frame, H.264 + AAC                                                       | ✅                                             |
+| Full suite: 151 unit tests, 10 E2E tests                                                                                                                                  | ✅ (see known issue on the 60 s playback test) |
+
+### Known issues
+
+- Automated preview/export pixel-parity test (spec §8, P1) not written yet; transforms share one
+  layout module and were checked by eye.
+- No segment/frame-pipe fallback for very large graphs (> 150 clips); see D-020.
+- The 60 s A/V sync E2E is load-sensitive: in one full-suite run it collected too few sync
+  samples (346 < 500) and failed; it passes alone (worst smoothed drift ≈ 30 ms, limit 33 ms).

@@ -1,0 +1,75 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildFfmpegArgs (EXP-*, spec §7.5) > builds the expected graph and argv 1`] = `
+"color=c=black:s=1920x1080:r=30/1:d=4,format=yuv420p[base];
+[0:v]setpts=(PTS-STARTPTS)/1,fps=30/1,scale=1920:1080:flags=bicubic,format=rgba,setpts=PTS+0/TB[v0];
+[base][v0]overlay=x=0:y=0:eof_action=pass:enable='between(t,0,2)'[o0];
+[1:v]setpts=(PTS-STARTPTS)/1,fps=30/1,hflip,crop=w=iw*0.9:h=ih*1:x=iw*0.1:y=ih*0,scale=864:540:flags=bicubic,format=rgba,colorchannelmixer=aa=0.5,rotate=a=1.570796:ow=540:oh=864:c=none,setpts=PTS+3/TB[v1];
+[o0][v1]overlay=x=790:y=156:eof_action=pass:enable='between(t,3,4)'[o1];
+color=c=0xFF8800:s=1920x1080:r=30/1:d=0.5,fps=30/1,scale=1920:1080:flags=bicubic,format=rgba,setpts=PTS+1/TB[v2];
+[o1][v2]overlay=x=0:y=0:eof_action=pass:enable='between(t,1,1.5)'[o2];
+[o2]format=yuv420p[vout];
+anullsrc=r=48000:cl=stereo,atrim=duration=4[abase];
+[2:a]asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,volume=0.501187,pan=stereo|c0=0.5*c0|c1=1*c1,afade=t=in:st=0:d=0.5,afade=t=out:st=1.75:d=0.25[a0];
+[abase][a0]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]"
+`;
+
+exports[`buildFfmpegArgs (EXP-*, spec §7.5) > builds the expected graph and argv 2`] = `
+[
+  "-ss",
+  "1",
+  "-t",
+  "2",
+  "-i",
+  "C:\\media\\clip.mp4",
+  "-ss",
+  "0",
+  "-t",
+  "1",
+  "-i",
+  "C:\\media\\clip.mp4",
+  "-ss",
+  "1",
+  "-t",
+  "2",
+  "-i",
+  "C:\\media\\clip.mp4",
+  "-filter_complex",
+  "color=c=black:s=1920x1080:r=30/1:d=4,format=yuv420p[base];
+[0:v]setpts=(PTS-STARTPTS)/1,fps=30/1,scale=1920:1080:flags=bicubic,format=rgba,setpts=PTS+0/TB[v0];
+[base][v0]overlay=x=0:y=0:eof_action=pass:enable='between(t,0,2)'[o0];
+[1:v]setpts=(PTS-STARTPTS)/1,fps=30/1,hflip,crop=w=iw*0.9:h=ih*1:x=iw*0.1:y=ih*0,scale=864:540:flags=bicubic,format=rgba,colorchannelmixer=aa=0.5,rotate=a=1.570796:ow=540:oh=864:c=none,setpts=PTS+3/TB[v1];
+[o0][v1]overlay=x=790:y=156:eof_action=pass:enable='between(t,3,4)'[o1];
+color=c=0xFF8800:s=1920x1080:r=30/1:d=0.5,fps=30/1,scale=1920:1080:flags=bicubic,format=rgba,setpts=PTS+1/TB[v2];
+[o1][v2]overlay=x=0:y=0:eof_action=pass:enable='between(t,1,1.5)'[o2];
+[o2]format=yuv420p[vout];
+anullsrc=r=48000:cl=stereo,atrim=duration=4[abase];
+[2:a]asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,volume=0.501187,pan=stereo|c0=0.5*c0|c1=1*c1,afade=t=in:st=0:d=0.5,afade=t=out:st=1.75:d=0.25[a0];
+[abase][a0]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[aout]",
+  "-map",
+  "[vout]",
+  "-map",
+  "[aout]",
+  "-c:v",
+  "libx264",
+  "-preset",
+  "veryfast",
+  "-crf",
+  "20",
+  "-pix_fmt",
+  "yuv420p",
+  "-r",
+  "30/1",
+  "-movflags",
+  "+faststart",
+  "-c:a",
+  "aac",
+  "-b:a",
+  "192k",
+  "-ar",
+  "48000",
+  "-t",
+  "4",
+  "C:\\out\\movie.mp4",
+]
+`;

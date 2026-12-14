@@ -29,11 +29,24 @@ export function exportJob(ctx: MainContext, req: z.infer<typeof requestSchema>):
     outputPath: req.outputPath,
     async run({ signal, onProgress }) {
       const t0 = Date.now();
-      await runFfmpeg(ctx.binaries.ffmpeg, ['-y', '-loglevel', 'error', ...req.args], {
-        signal,
-        durationUs: req.durationUs,
-        onProgress,
-      });
+      // Long graphs would exceed the Windows command-line limit: pass the graph as a script file.
+      const args = [...req.args];
+      const fc = args.indexOf('-filter_complex');
+      let script: string | null = null;
+      if (fc >= 0 && args[fc + 1] !== undefined) {
+        script = join(ctx.tempDir, `graph-${randomBytes(6).toString('hex')}.txt`);
+        await writeFile(script, args[fc + 1]!, 'utf8');
+        args.splice(fc, 2, '-filter_complex_script', script);
+      }
+      try {
+        await runFfmpeg(ctx.binaries.ffmpeg, ['-y', '-loglevel', 'error', ...args], {
+          signal,
+          durationUs: req.durationUs,
+          onProgress,
+        });
+      } finally {
+        if (script) await unlink(script).catch(() => undefined);
+      }
       log.info(`[export] ${req.outputPath} done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     },
     // EXP-06: a cancelled or failed export deletes the partial file.
