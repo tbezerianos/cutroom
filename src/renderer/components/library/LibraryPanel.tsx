@@ -139,7 +139,7 @@ export function LibraryPanel() {
                     asset={m}
                     derived={derived[m.cacheKey]}
                     selected={selected.includes(m.id)}
-                    onSelect={select}
+                    onPick={select}
                   />
                 </MediaContextMenu>
               ))}
@@ -158,7 +158,7 @@ export function LibraryPanel() {
               <tbody>
                 {items.map((m) => (
                   <MediaContextMenu key={m.id} asset={m}>
-                    <ListRow asset={m} selected={selected.includes(m.id)} onSelect={select} />
+                    <ListRow asset={m} selected={selected.includes(m.id)} onPick={select} />
                   </MediaContextMenu>
                 ))}
               </tbody>
@@ -214,13 +214,14 @@ function GridItem({
   asset,
   derived,
   selected,
-  onSelect,
+  onPick,
+  ...rest
 }: {
   asset: MediaAsset;
   derived: DerivedMedia | undefined;
   selected: boolean;
-  onSelect: (id: string, e: React.MouseEvent) => void;
-}) {
+  onPick: (id: string, e: React.MouseEvent) => void;
+} & React.HTMLAttributes<HTMLDivElement>) {
   const [scrub, setScrub] = useState<number | null>(null);
   const thumbs = derived?.thumbnails;
   const frame = thumbs ? Math.min(thumbs.index.count - 1, scrub ?? Math.min(1, thumbs.index.count - 1)) : 0;
@@ -234,8 +235,8 @@ function GridItem({
       data-testid="media-item"
       data-media-name={asset.name}
       onDragStart={(e) => startDrag(e, asset)}
-      onMouseDown={(e) => e.button === 0 && onSelect(asset.id, e)}
-      onContextMenu={(e) => onSelect(asset.id, e)}
+      onMouseDown={(e) => (e.button === 0 || e.button === 2) && onPick(asset.id, e)}
+      {...rest}
       className={`group cursor-default overflow-hidden rounded border ${selected ? 'border-accent' : 'border-transparent hover:border-border'}`}
       title={asset.path}
     >
@@ -300,12 +301,13 @@ export function SpriteFrame({
 function ListRow({
   asset,
   selected,
-  onSelect,
+  onPick,
+  ...rest
 }: {
   asset: MediaAsset;
   selected: boolean;
-  onSelect: (id: string, e: React.MouseEvent) => void;
-}) {
+  onPick: (id: string, e: React.MouseEvent) => void;
+} & React.HTMLAttributes<HTMLTableRowElement>) {
   const size = asset.video ? displaySize(asset.video) : null;
   return (
     <tr
@@ -313,8 +315,8 @@ function ListRow({
       data-testid="media-item"
       data-media-name={asset.name}
       onDragStart={(e) => startDrag(e, asset)}
-      onMouseDown={(e) => e.button === 0 && onSelect(asset.id, e)}
-      onContextMenu={(e) => onSelect(asset.id, e)}
+      onMouseDown={(e) => (e.button === 0 || e.button === 2) && onPick(asset.id, e)}
+      {...rest}
       className={`border-b border-border/40 ${selected ? 'bg-accent/15' : 'hover:bg-surface-2'}`}
       title={asset.path}
     >

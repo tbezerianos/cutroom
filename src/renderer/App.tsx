@@ -10,6 +10,7 @@ import { WelcomeScreen } from './components/welcome/WelcomeScreen';
 import { Workspace } from './components/layout/Workspace';
 import { Dialogs } from './components/dialogs/Dialogs';
 import { Toaster } from './components/common/Toaster';
+import { initMediaService } from './services/mediaService';
 
 /** Keeps the native menu (undo labels, enabled items) and the close prompt in sync. */
 function useWindowStateSync(): void {
@@ -58,6 +59,7 @@ export function App() {
       if (file) void openProject(file);
     });
     const offs = [
+      initMediaService(),
       window.api.app.onMenuCommand((cmd) => runAction(cmd)),
       window.api.app.onCloseRequested(() => void handleCloseRequested()),
       window.api.app.onOpenFile((file) => void openProject(file)),

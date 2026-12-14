@@ -1,16 +1,9 @@
 import { HARDWARE_ENCODERS, SOFTWARE_ENCODERS, type EncoderInfo } from '@shared/types/export';
 import { runProcess } from '../media/ffmpeg';
 import { log } from '../logging';
+import { parseEncoderList } from './encoderList';
 
-/** Encoder names listed by `ffmpeg -encoders`. */
-export function parseEncoderList(stdout: string): Set<string> {
-  const names = new Set<string>();
-  for (const line of stdout.split(/\r?\n/)) {
-    const m = /^\s*[VAS][.FSXBD]{5}\s+(\S+)/.exec(line);
-    if (m?.[1]) names.add(m[1]);
-  }
-  return names;
-}
+export { parseEncoderList };
 
 /**
  * EXP-07: finds usable encoders. A hardware encoder is only reported if it appears in

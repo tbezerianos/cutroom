@@ -70,3 +70,28 @@
 | E2E: create → save → reopen identical; undo/redo flips dirty marker | ✅ |
 | E2E: unsaved-changes prompt on close | ✅ |
 | E2E: autosave → kill process tree → relaunch offers recovery → restore | ✅ |
+
+## M2 — Media import & library ✅ (2026-12-14)
+
+### Built
+
+- Import via File → Import / Ctrl+I / library button / drag & drop from Explorer (MED-01), all §3.2 formats.
+- ffprobe mapping → `MediaAsset` (duration, size, fps, codecs, channels, sample rate, rotation, alpha).
+- Library panel: grid view with thumbnails and **hover-scrub** (MED-05), list view with metadata columns,
+  search + type filter (MED-06), multi-select, drag source for the timeline, right-click menu
+  (relink / show in Explorer / remove), empty state.
+- Job queue (light pool = cpus/2, proxy 1, export 1) with progress, cancel, retry, failure isolation;
+  Background Jobs panel (Window → Background Jobs).
+- Thumbnail sprites, waveform peaks, automatic proxies for non-Chromium formats (D-017), cache folder.
+- Offline badge, relink with automatic same-folder relink (PRJ-03, MED-08).
+
+### Tested
+
+| Check | Result |
+| --- | --- |
+| Unit: probe mapping (video/audio/image/cover art/rotation/proxy rule), real ffprobe on all 5 fixtures, thumbnail layout, peak accumulator across chunk boundaries, progress parsing, cache keys, job queue (concurrency, failure, cancel, retry, dedupe), real thumbnail/waveform/proxy jobs on fixtures | ✅ |
+| E2E: import all fixtures → metadata, 4 thumbnails, HEVC proxy ready; import undo/redo; rename 2 files on disk → 2 offline badges → relink one → both online | ✅ |
+
+### Known issues
+
+- Bins (MED-07, P1) and folder import (MED-10, P2) not built yet.

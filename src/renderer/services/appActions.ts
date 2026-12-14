@@ -3,6 +3,7 @@ import { registerActions } from '../actions';
 import { history, projectActions, useProjectStore } from '../stores/projectStore';
 import { ui } from '../stores/uiStore';
 import { resetLayout } from '../components/layout/Workspace';
+import { importViaDialog } from './mediaService';
 import { closeProject, openProject, saveProject, saveProjectAs } from './projectLifecycle';
 
 const hasProject = () => useProjectStore.getState().project !== null;
@@ -15,6 +16,7 @@ export function registerAppActions(): void {
     'file.saveAs': { run: () => void saveProjectAs(), enabled: hasProject },
     'file.close': { run: () => void closeProject(), enabled: hasProject },
     'file.projectSettings': { run: () => ui.openDialog({ kind: 'projectSettings' }), enabled: hasProject },
+    'file.import': { run: () => void importViaDialog(), enabled: hasProject },
     'file.export': { run: () => ui.openDialog({ kind: 'export' }), enabled: hasProject },
     'edit.undo': {
       run: () => projectActions.undo(),

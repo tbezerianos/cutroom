@@ -140,3 +140,22 @@ With `CUTROOM_E2E=1`, main exposes `__cutroomTest` (allow-list a file, queue ans
 dialogs). `CUTROOM_USER_DATA` points userData at a temp folder so tests are isolated. The renderer always
 exposes `window.__cutroom` (stores, history, actions) for E2E assertions and devtools; it grants nothing the
 renderer could not already do.
+
+## D-017 — Media pipeline details (M2)
+
+- **Kind detection:** image extensions → `image` (GIF treated as a still); otherwise a non-cover-art video
+  stream → `video`; otherwise audio → `audio`.
+- **Proxy rule (PRX-01):** a video needs a proxy unless its container is MP4/M4V/MOV/WebM *and* its codec is
+  H.264/VP8/VP9/AV1 *and* its pixel format is 4:2:0 8-bit (Chromium cannot decode 4:2:2/4:4:4/10-bit H.264).
+  Proxies are 540p (or source height if smaller). PRX-02 (`proxyLargeMedia`) also proxies sources taller
+  than 1080p.
+- **Thumbnails:** one JPEG sprite per file (10 columns) via `select` + `tile`, frames 1/s, max 200,
+  160 px wide, plus a JSON index. Images get a single tile; audio has none.
+- **Waveforms:** Float32 [min,max] pairs per 256 samples of 8 kHz mono (≈31 peaks/s), streamed from
+  ffmpeg stdout.
+- **Cache files** are named `<cacheKey>.{proxy.mp4,thumbs.jpg,thumbs.json,peaks.bin}` in one folder; the key
+  is SHA-1 of (lower-cased path, size, mtime). Jobs write to a temp name and rename on success.
+- **Offline detection** runs on project open and whenever the window regains focus.
+- **Relink** asks for one file, then probes files with the same names in that folder and relinks every other
+  offline asset that matches by name and kind, as one undoable command.
+- **Explorer drops** use `webUtils.getPathForFile` in the preload (File.path was removed from Electron).
