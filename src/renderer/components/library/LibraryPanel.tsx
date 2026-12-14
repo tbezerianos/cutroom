@@ -10,7 +10,7 @@ import { ui, useUiStore } from '../../stores/uiStore';
 import { importDroppedFiles, importViaDialog, relinkAsset, useMediaCache } from '../../services/mediaService';
 import { Panel } from '../layout/Splitter';
 import { IconButton, inputClass } from '../common/ui';
-import { MEDIA_DRAG_TYPE } from '../timeline/dragTypes';
+import { MEDIA_DRAG_TYPE, currentMediaDrag } from '../timeline/dragTypes';
 
 type Filter = 'all' | MediaKind;
 
@@ -173,6 +173,7 @@ export function LibraryPanel() {
 function startDrag(e: DragEvent, asset: MediaAsset) {
   const sel = ui.get().selectedMediaIds;
   const ids = sel.includes(asset.id) ? sel : [asset.id];
+  currentMediaDrag.ids = ids;
   e.dataTransfer.setData(MEDIA_DRAG_TYPE, JSON.stringify(ids));
   e.dataTransfer.effectAllowed = 'copy';
 }
@@ -339,7 +340,7 @@ function ListRow({
   );
 }
 
-const menuItem =
+export const menuItem =
   'flex cursor-default select-none items-center rounded px-2 py-1.5 text-[12px] outline-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-fg data-[disabled]:opacity-40';
 export const menuContent = 'z-50 min-w-[180px] rounded-md border border-border bg-surface-2 p-1 shadow-xl';
 

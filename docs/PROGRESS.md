@@ -63,13 +63,13 @@
 
 ### Tested
 
-| Check | Result |
-| --- | --- |
-| typecheck / lint / prettier | ✅ |
+| Check                                                                                                                                                                                                                                                                            | Result      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| typecheck / lint / prettier                                                                                                                                                                                                                                                      | ✅          |
 | Unit: time math at all 8 frame rates, timecode round-trips, schema round-trip + byte-stable re-save, validation errors, migrations, History (undo exactness, 250-step undo, transactions, dirty tracking), atomic write, relative-path relink, autosave pruning + recovery rules | ✅ 90 tests |
-| E2E: create → save → reopen identical; undo/redo flips dirty marker | ✅ |
-| E2E: unsaved-changes prompt on close | ✅ |
-| E2E: autosave → kill process tree → relaunch offers recovery → restore | ✅ |
+| E2E: create → save → reopen identical; undo/redo flips dirty marker                                                                                                                                                                                                              | ✅          |
+| E2E: unsaved-changes prompt on close                                                                                                                                                                                                                                             | ✅          |
+| E2E: autosave → kill process tree → relaunch offers recovery → restore                                                                                                                                                                                                           | ✅          |
 
 ## M2 — Media import & library ✅ (2026-12-14)
 
@@ -87,11 +87,41 @@
 
 ### Tested
 
-| Check | Result |
-| --- | --- |
-| Unit: probe mapping (video/audio/image/cover art/rotation/proxy rule), real ffprobe on all 5 fixtures, thumbnail layout, peak accumulator across chunk boundaries, progress parsing, cache keys, job queue (concurrency, failure, cancel, retry, dedupe), real thumbnail/waveform/proxy jobs on fixtures | ✅ |
-| E2E: import all fixtures → metadata, 4 thumbnails, HEVC proxy ready; import undo/redo; rename 2 files on disk → 2 offline badges → relink one → both online | ✅ |
+| Check                                                                                                                                                                                                                                                                                                    | Result |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Unit: probe mapping (video/audio/image/cover art/rotation/proxy rule), real ffprobe on all 5 fixtures, thumbnail layout, peak accumulator across chunk boundaries, progress parsing, cache keys, job queue (concurrency, failure, cancel, retry, dedupe), real thumbnail/waveform/proxy jobs on fixtures | ✅     |
+| E2E: import all fixtures → metadata, 4 thumbnails, HEVC proxy ready; import undo/redo; rename 2 files on disk → 2 offline badges → relink one → both online                                                                                                                                              | ✅     |
 
 ### Known issues
 
 - Bins (MED-07, P1) and folder import (MED-10, P2) not built yet.
+
+## M3 — Timeline editing ✅ (2026-12-14)
+
+### Built
+
+- Canvas timeline (one `<canvas>`, HiDPI, redraws on rAF only when stores change): ruler with
+  timecode, V tracks top-down then A tracks, filmstrip thumbnails, waveforms, link badges, offline
+  bars, selection, ghost while dropping, marquee, snap line, playhead.
+- Track headers: rename (double-click), hide/mute/solo/lock, height drag, right-click
+  (rename, move up/down, close gaps, delete).
+- Drag media from the library (or files from Explorer) onto a track (TL-02); video+audio placed as
+  a linked pair on V_n / A_n (creates tracks as needed).
+- Move (with track change inside the same kind), trim both edges (clamped to source and
+  neighbours), razor tool, split at playhead (TL-05), delete / ripple delete, copy / cut / paste /
+  duplicate, link/unlink/detach audio, enable/disable, close gaps, add/remove/reorder tracks,
+  in/out points, prev/next edit, frame stepping, snapping (edges, playhead, markers; toggle N),
+  zoom (Ctrl+wheel at pointer, +/−, slider, fit `\`), marquee and Ctrl/Shift selection.
+- All edits are pure ops (`core/timeline/ops.ts`) wrapped as commands; drags are one undo step
+  (transaction preview from the pre-gesture state). Every result is frame-aligned.
+
+### Tested
+
+| Check                                                                                                                                                                                          | Result |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Unit: 33 timeline-op tests incl. randomised fuzz (300 random ops at 30, 29.97, 23.976 fps keeping every invariant and undoing exactly)                                                         | ✅     |
+| E2E: drag clip to timeline → linked V1/A1 pair; split with S; click + Delete removes linked half; 20 mixed operations undo and redo to identical snapshots; 512 clips draw in < 8 ms per frame | ✅     |
+
+### Known issues
+
+- Transitions (TL-16, P1) and markers UI (TL-17, P1) not built; text clips arrive with M5's scope cut (D-018).

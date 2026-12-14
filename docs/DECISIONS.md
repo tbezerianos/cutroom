@@ -145,8 +145,8 @@ renderer could not already do.
 
 - **Kind detection:** image extensions → `image` (GIF treated as a still); otherwise a non-cover-art video
   stream → `video`; otherwise audio → `audio`.
-- **Proxy rule (PRX-01):** a video needs a proxy unless its container is MP4/M4V/MOV/WebM *and* its codec is
-  H.264/VP8/VP9/AV1 *and* its pixel format is 4:2:0 8-bit (Chromium cannot decode 4:2:2/4:4:4/10-bit H.264).
+- **Proxy rule (PRX-01):** a video needs a proxy unless its container is MP4/M4V/MOV/WebM _and_ its codec is
+  H.264/VP8/VP9/AV1 _and_ its pixel format is 4:2:0 8-bit (Chromium cannot decode 4:2:2/4:4:4/10-bit H.264).
   Proxies are 540p (or source height if smaller). PRX-02 (`proxyLargeMedia`) also proxies sources taller
   than 1080p.
 - **Thumbnails:** one JPEG sprite per file (10 columns) via `select` + `tile`, frames 1/s, max 200,
@@ -159,3 +159,12 @@ renderer could not already do.
 - **Relink** asks for one file, then probes files with the same names in that folder and relinks every other
   offline asset that matches by name and kind, as one undoable command.
 - **Explorer drops** use `webUtils.getPathForFile` in the preload (File.path was removed from Electron).
+
+## D-018 — Timeline interaction details (M3)
+
+- Selection always includes linked partners (TL-13); Alt-drag-free unlink is via Clip → Unlink.
+- Moving clips between tracks only moves within the same kind (video↔video, audio↔audio); linked
+  partners move by the same track delta.
+- Split with nothing selected splits every clip under the playhead on unlocked tracks.
+- Snap threshold is 8 screen pixels; all edit results are rounded to whole frames (D-012).
+- Text clips, transitions and markers editing are deferred (P1); the data model supports them.

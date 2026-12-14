@@ -3,16 +3,26 @@ import { createRoot } from 'react-dom/client';
 import './styles/index.css';
 import { App } from './App';
 import { registerAppActions } from './services/appActions';
+import { registerTimelineActions } from './services/timelineActions';
+import { usePlaybackStore } from './stores/playbackStore';
 import { history, useProjectStore } from './stores/projectStore';
 import { useUiStore } from './stores/uiStore';
 import { runAction } from './actions';
 import { autosaveNow } from './services/projectLifecycle';
 
 registerAppActions();
+registerTimelineActions();
 
 // Inspection handle for E2E tests and devtools (renderer-only state, no extra privileges).
 Object.assign(window, {
-  __cutroom: { projectStore: useProjectStore, uiStore: useUiStore, history, runAction, autosaveNow },
+  __cutroom: {
+    projectStore: useProjectStore,
+    uiStore: useUiStore,
+    history,
+    runAction,
+    autosaveNow,
+    playbackStore: usePlaybackStore,
+  },
 });
 
 const root = document.getElementById('root');
