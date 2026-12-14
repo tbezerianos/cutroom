@@ -18,7 +18,7 @@ extraResources:
     to: bin/ffmpeg.exe
   - from: node_modules/ffmpeg-static/ffmpeg.exe.LICENSE
     to: bin/FFMPEG-LICENSE.txt
-  - from: node_modules/ffprobe-static/bin/win32/x64/ffprobe.exe
+  - from: vendor/ffprobe/ffprobe.exe
     to: bin/ffprobe.exe
 
 fileAssociations:

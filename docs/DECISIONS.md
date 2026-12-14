@@ -86,3 +86,57 @@ and `renderer/export/` pure (§4.1).
 
 `resources/icon.png`/`icon.ico` is a generated 256×256 placeholder (a stylized timeline). The `.ico` holds a
 single 256 px image, not the multi-size icon §13 asks for. Replace it with designed artwork before v1.0.
+
+## D-011 — ffprobe 6.1.1 instead of ffprobe-static (M1)
+
+**Context:** `ffprobe-static` ships ffprobe 4.0.2 (2018), while ffmpeg is 6.1.1.
+**Decision:** `scripts/fetch-ffprobe.ts` (run on `postinstall`) downloads `ffprobe-win32-x64.gz` from the
+same `eugeneware/ffmpeg-static` release `b6.1.1` that ffmpeg-static uses, checks its SHA-256 and writes
+`vendor/ffprobe/ffprobe.exe` (git-ignored). electron-builder copies it to `resources/bin`. `ffprobe-static`
+was removed.
+
+## D-012 — Model details the spec left open (M1)
+
+- `ClipBase.transform` is present on every clip (also audio clips) so there is one clip shape; it is only
+  used for clips on video tracks.
+- `crop.*` values are fractions 0..1 of the source width/height removed from each edge (shown as % in UI).
+- `anchorX/Y` are pixel offsets from the clip's centre in its fitted, unscaled space.
+- Rotation is degrees clockwise (screen space, y down), matching FFmpeg's `rotate` filter.
+- `schemaVersion` starts at 1; `src/shared/schema/migrations.ts` holds step functions n→n+1.
+
+## D-013 — Undo history lives in core/history.ts (M1)
+
+**Decision:** The Immer-patch history is a pure class (`src/renderer/core/history.ts`, unit-tested) owned by
+`stores/projectStore.ts` instead of a separate `historyStore.ts`. Gestures use `begin/preview/commit`:
+each `preview(cmd)` is applied to the pre-gesture state, so drag commands are "total delta since
+pointer-down" and never accumulate rounding error. Limit is 500 entries (spec: ≥ 200).
+**Silent changes:** job results (proxy ready), online/offline status and fields stamped by save
+(`relativePath`, `modifiedAt`) are applied with `applySilently` — no undo entry, no dirty flag. Runtime
+job results are re-applied after undo/redo by the media service (`reconcile`).
+Commands are grouped by domain (`core/commands/project.ts`, `media.ts`, `timeline.ts`, …) rather than
+one file per command.
+
+## D-014 — Menu accelerators are display-only (M1)
+
+**Decision:** Native menu items show their shortcut but use `registerAccelerator: false`. Keys are handled
+by the renderer shortcut system (`shortcuts/keymap.ts`), which uses physical key codes for letters (works
+on Greek and other non-Latin layouts) and lets text fields keep Ctrl+C/V/Z/A, Delete and arrows.
+Menus, shortcuts, buttons and context menus all dispatch through one action registry (`actions.ts`).
+
+## D-015 — Unsaved-changes and crash recovery flow (M1)
+
+- Closing the window while dirty: main cancels the close and asks the renderer, which shows
+  Save / Don't Save / Cancel and then calls `app.confirmClose()`. New/Open/Close project use the same prompt.
+- Autosave: the renderer sends the project every `autosaveIntervalSec` (default 120) when it changed
+  since the last autosave and has unsaved changes. Main writes
+  `%APPDATA%/Cutroom/autosave/<projectId>/<timestamp>.autosave.json` and keeps 10 per project.
+- Crash detection: `autosave/session.json` is set to `cleanExit: false` at startup and `true` on
+  `will-quit`. Recovery is offered (welcome screen banner) only after an unclean exit, for the newest
+  autosave that is newer than its project file's mtime. A restored project opens dirty.
+
+## D-016 — Test hooks (M1)
+
+With `CUTROOM_E2E=1`, main exposes `__cutroomTest` (allow-list a file, queue answers for native file
+dialogs). `CUTROOM_USER_DATA` points userData at a temp folder so tests are isolated. The renderer always
+exposes `window.__cutroom` (stores, history, actions) for E2E assertions and devtools; it grants nothing the
+renderer could not already do.

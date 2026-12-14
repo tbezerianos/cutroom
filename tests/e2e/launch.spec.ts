@@ -1,24 +1,12 @@
-import { join } from 'node:path';
 import { existsSync, statSync } from 'node:fs';
-import { _electron as electron, expect, test, type ElectronApplication } from '@playwright/test';
-
-const root = join(import.meta.dirname, '..', '..');
+import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
+import { fixture, launch } from './helpers';
 
 let app: ElectronApplication;
+let page: Page;
 
 test.beforeAll(async () => {
-  const env = { ...process.env, CUTROOM_E2E: '1' };
-  // CUTROOM_E2E_EXE=dist/win-unpacked/Cutroom.exe runs the suite against the packaged app.
-  const packagedExe = process.env['CUTROOM_E2E_EXE'];
-  app = packagedExe
-    ? await electron.launch({ executablePath: join(root, packagedExe), args: [], env })
-    : await electron.launch({
-        // Launch the project folder (like `electron .`) so app.getAppPath() is the project root
-        // and package.json "main" points at the built out/main/index.js.
-        args: [root],
-        cwd: root,
-        env,
-      });
+  ({ app, page } = await launch());
 });
 
 test.afterAll(async () => {
@@ -26,7 +14,6 @@ test.afterAll(async () => {
 });
 
 test('opens a secure window that meets the minimum size', async () => {
-  const page = await app.firstWindow();
   await expect(page).toHaveTitle('Cutroom');
 
   const minSize = await app.evaluate(({ BrowserWindow }) =>
@@ -58,17 +45,14 @@ test('opens a secure window that meets the minimum size', async () => {
 });
 
 test('renderer gets the ffmpeg version through the preload bridge', async () => {
-  const page = await app.firstWindow();
   await expect(page.getByTestId('ffmpeg-version')).toHaveText(/^ffmpeg version /, { timeout: 15_000 });
 });
 
 test('cutroom-media:// serves allow-listed files with range support and blocks others', async () => {
-  const fixture = join(root, 'tests', 'fixtures', 'testsrc2_1080p30_h264.mp4');
-  test.skip(!existsSync(fixture), 'run `npm run fixtures` first');
-  const size = statSync(fixture).size;
-
-  const page = await app.firstWindow();
-  const url = `cutroom-media://file/${encodeURIComponent(fixture)}`;
+  const file = fixture('testsrc2_1080p30_h264.mp4');
+  test.skip(!existsSync(file), 'run `npm run fixtures` first');
+  const size = statSync(file).size;
+  const url = `cutroom-media://file/${encodeURIComponent(file)}`;
 
   // Not yet allow-listed → 403.
   const denied = await page.evaluate(async (u) => (await fetch(u)).status, url);
@@ -76,7 +60,7 @@ test('cutroom-media:// serves allow-listed files with range support and blocks o
 
   await app.evaluate((_electron, p) => {
     (globalThis as unknown as { __cutroomTest: { allowFile(p: string): void } }).__cutroomTest.allowFile(p);
-  }, fixture);
+  }, file);
 
   const ranged = await page.evaluate(async (u) => {
     const res = await fetch(u, { headers: { Range: 'bytes=100-199' } });
@@ -89,7 +73,7 @@ test('cutroom-media:// serves allow-listed files with range support and blocks o
   expect(ranged).toEqual({ status: 206, contentRange: `bytes 100-199/${size}`, length: 100 });
 
   // A <video> element can load, seek and decode it through the protocol, and the frame is
-  // CORS-clean: drawing it to a canvas and reading pixels back must not throw (needed by WebGL in M4).
+  // CORS-clean: drawing it to a canvas and reading pixels back must not throw (needed by WebGL).
   const result = await page.evaluate(
     (u) =>
       new Promise<{ duration: number; pixel: number[] }>((resolve, reject) => {

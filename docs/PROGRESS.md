@@ -41,3 +41,32 @@
 - Renderer bundle is ~570 kB unminified for React alone. That's fine for a local desktop app; revisit if
   startup exceeds the §9.1 budget.
 - The installer has not yet been installed and run on a clean machine (required at M6/v1.0).
+
+## M1 — Data model, project files, app shell ✅ (2026-12-14)
+
+### Built
+
+- **Model + validation:** `src/shared/types/project.ts` (spec §6), Zod schema with compile-time check
+  that it matches the types, migration pipeline (`schema/migrations.ts`), factories with spec defaults.
+- **Time math:** `src/shared/time.ts` — µs integers, rational fps, frame conversion, snapping, timecode
+  format/parse (non-drop-frame).
+- **Command system:** `Command` + Immer-patch `History` with transactions for gestures (D-013),
+  project store, UI store.
+- **Project files:** atomic save (`*.tmp` + rename), relative media paths for moved projects, open with
+  offline detection, Save / Save As / recent projects (+ Windows jump list), `.cutroom` launch argument.
+- **Autosave + crash recovery** (D-015). **Unsaved-changes prompt** for close/new/open, `*` in title.
+- **App shell:** welcome screen (new, open, recent, recovery banner), new-project / project-settings
+  dialog (resolution presets + custom, all §3.1 frame rates, sample rate, background), workspace with
+  resizable panels saved in settings, native menu bar (File, Edit, Clip, Sequence, View, Window, Help) with
+  live Undo/Redo labels, shortcut system with all §10 defaults, toasts, About and Shortcuts dialogs.
+- ffprobe upgraded to 6.1.1 (D-011).
+
+### Tested
+
+| Check | Result |
+| --- | --- |
+| typecheck / lint / prettier | ✅ |
+| Unit: time math at all 8 frame rates, timecode round-trips, schema round-trip + byte-stable re-save, validation errors, migrations, History (undo exactness, 250-step undo, transactions, dirty tracking), atomic write, relative-path relink, autosave pruning + recovery rules | ✅ 90 tests |
+| E2E: create → save → reopen identical; undo/redo flips dirty marker | ✅ |
+| E2E: unsaved-changes prompt on close | ✅ |
+| E2E: autosave → kill process tree → relaunch offers recovery → restore | ✅ |

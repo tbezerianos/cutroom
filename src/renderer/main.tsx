@@ -2,6 +2,18 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/index.css';
 import { App } from './App';
+import { registerAppActions } from './services/appActions';
+import { history, useProjectStore } from './stores/projectStore';
+import { useUiStore } from './stores/uiStore';
+import { runAction } from './actions';
+import { autosaveNow } from './services/projectLifecycle';
+
+registerAppActions();
+
+// Inspection handle for E2E tests and devtools (renderer-only state, no extra privileges).
+Object.assign(window, {
+  __cutroom: { projectStore: useProjectStore, uiStore: useUiStore, history, runAction, autosaveNow },
+});
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element missing');

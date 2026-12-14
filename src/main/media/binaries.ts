@@ -17,13 +17,13 @@ export interface BinaryResolveOptions {
 
 /**
  * Resolves ffmpeg/ffprobe for dev and packaged builds (spec §13).
- * - Dev: the binaries downloaded by ffmpeg-static / ffprobe-static in node_modules.
+ * - Dev: ffmpeg from ffmpeg-static in node_modules; ffprobe 6.1.1 from vendor/ffprobe
+ *   (fetched by scripts/fetch-ffprobe.ts on npm install, see DECISIONS D-011).
  * - Packaged: copied by electron-builder to <resources>/bin (see electron-builder.yml).
  * Pure path math (no fs, no electron) so it is unit-testable.
  */
 export function resolveBinaryPaths(opts: BinaryResolveOptions): BinaryPaths {
   const platform = opts.platform ?? process.platform;
-  const arch = opts.arch ?? process.arch;
   const exe = platform === 'win32' ? '.exe' : '';
 
   if (opts.isPackaged) {
@@ -31,9 +31,8 @@ export function resolveBinaryPaths(opts: BinaryResolveOptions): BinaryPaths {
     return { ffmpeg: join(bin, `ffmpeg${exe}`), ffprobe: join(bin, `ffprobe${exe}`) };
   }
 
-  const nm = join(opts.appPath, 'node_modules');
   return {
-    ffmpeg: join(nm, 'ffmpeg-static', `ffmpeg${exe}`),
-    ffprobe: join(nm, 'ffprobe-static', 'bin', platform, arch, `ffprobe${exe}`),
+    ffmpeg: join(opts.appPath, 'node_modules', 'ffmpeg-static', `ffmpeg${exe}`),
+    ffprobe: join(opts.appPath, 'vendor', 'ffprobe', `ffprobe${exe}`),
   };
 }

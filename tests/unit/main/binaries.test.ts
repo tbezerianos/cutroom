@@ -28,9 +28,7 @@ describe('resolveBinaryPaths', () => {
       arch: 'x64',
     });
     expect(p.ffmpeg).toBe(join(projectRoot, 'node_modules', 'ffmpeg-static', 'ffmpeg.exe'));
-    expect(p.ffprobe).toBe(
-      join(projectRoot, 'node_modules', 'ffprobe-static', 'bin', 'win32', 'x64', 'ffprobe.exe'),
-    );
+    expect(p.ffprobe).toBe(join(projectRoot, 'vendor', 'ffprobe', 'ffprobe.exe'));
   });
 });
 
@@ -53,7 +51,7 @@ describe('bundled binaries (main-process spawn wrapper)', () => {
   it('runs ffprobe -version', async () => {
     const version = await getBinaryVersion(paths.ffprobe);
     console.log(`[ffprobe] ${version}`);
-    expect(version).toMatch(/^ffprobe version /);
+    expect(version).toMatch(/^ffprobe version 6\./);
   });
 
   it('passes arguments as an array without shell interpretation', async () => {
